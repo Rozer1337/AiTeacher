@@ -6,6 +6,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.example.aiteacher.presentation.bookscreen.BookScreen
+import com.example.aiteacher.presentation.chatscreen.ChatScreen
 import com.example.aiteacher.presentation.mainscreen.MainScreen
 import com.example.aiteacher.presentation.newbook.NewBookScreen
 
@@ -32,7 +33,15 @@ fun AppNavigation(navHostController: NavHostController) {
 
         composable<BookScreenRoute> {
             val route = it.toRoute<BookScreenRoute>()
-            BookScreen(route.bookId)
+            BookScreen(
+                bookId = route.bookId,
+                onAddChatClick = {navHostController.navigate(ChatScreenRoute(null, it))}
+                )
+        }
+
+        composable<ChatScreenRoute> {
+            val route = it.toRoute<ChatScreenRoute>()
+            ChatScreen(null, route.bookId)
         }
     }
 }

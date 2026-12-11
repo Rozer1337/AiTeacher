@@ -1,8 +1,6 @@
 package com.example.aiteacher.repository
 
-import android.content.ContentResolver
-import android.net.Uri
-import com.example.aiteacher.model.Utility.uriToBase64
+import com.example.aiteacher.model.MessageDto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -16,13 +14,17 @@ class RequestRepository() {
     private val client = OkHttpClient.Builder().build()
     private val apiKey = ""
 
-    suspend fun apiRequest(userRequest : String, uri: Uri, contentResolver: ContentResolver) {
-        runCatching {
+    suspend fun apiRequest(userRequest : String, base64 : String, chatHistory : List<MessageDto> = emptyList()) : Result<String> = runCatching {
             withContext(Dispatchers.IO) {
-                val base64 = uriToBase64(uri, contentResolver)
-
                 val model = "openai/gpt-6-luna"
                 val engine = "cloudflare-ai"
+                val messages = JSONArray()
+                chatHistory.forEach { messages.put(
+                    JSONObject()
+                        .put("role", it.role)
+                        .put("content", it.content)
+                ) }
+                println(messages.toString())
 
                 val content = JSONArray()
                     .put(
@@ -40,6 +42,7 @@ class RequestRepository() {
                 val message = JSONObject()
                     .put("role", "user")
                     .put("content", content)
+                messages.put(message)
 
                 val plugins = JSONArray()
                     .put(
@@ -52,7 +55,7 @@ class RequestRepository() {
 
                 val json = JSONObject()
                     .put("model", model)
-                    .put("messages", JSONArray().put(message))
+                    .put("messages", messages)
                     .put("plugins", plugins)
 
                 val request = Request.Builder()
@@ -61,15 +64,23 @@ class RequestRepository() {
                     .post(json.toString().toRequestBody("application/json".toMediaType()))
                     .build()
 
-                client.newCall(request).execute().use{ response ->
-                    println(response)
-                    println(response.body.string())
+                val response = client.newCall(request).execute()
+                if (response.code==200) {
+                    val body = response.body.string()
+                    val message = JSONObject(body)
+                        .getJSONArray("choices")
+                        .getJSONObject(0).getJSONObject("message")
+                        .getString("content")
+                    println(message.toString())
+                    message.toString()
+                } else {
+                    println(response.code.toString())
+                    error(response.code.toString())
                 }
             }
-        }.onFailure {
-            println(it.message)
-        }.onSuccess {
-
-        }
     }
 }
+
+//поправить разметку (добавить обновление чата (не обяз))
+//в случаи успешного ответа, сохранение ответа и запроса (messages) (порядок!!)
+//создание чата

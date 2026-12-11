@@ -1,6 +1,7 @@
 package com.example.aiteacher.presentation.bookscreen
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,7 +48,8 @@ import org.koin.compose.viewmodel.koinViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookScreen(
-    bookId : Int
+    bookId : Int,
+    onAddChatClick : (Int) -> Unit
 ) {
     val viewmodel = koinViewModel<BookViewmodel>()
     val state = viewmodel.state.collectAsState()
@@ -229,9 +231,10 @@ fun BookScreen(
                 .fillMaxWidth()
                 .height(56.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFF3544A8)),
+                .background(Color(0xFF3544A8))
+                .clickable(true, onClick = { onAddChatClick(bookId) }),
             horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_plus),
@@ -368,7 +371,7 @@ private fun ChatRow(
 @Composable
 @Preview()
 fun BookScreenPreview() {
-    BookScreen(1)
+    BookScreen(1, {})
 }
 
 //доделать подставление полей
