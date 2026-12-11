@@ -26,7 +26,8 @@ object Utility {
             paragraphCount = book.paragraphCount,
             subject = book.subject,
             chatCount = book.chatCount,
-            pageCount = book.pageCount
+            pageCount = book.pageCount,
+            fileName = book.fileName
         )
     }
 
@@ -39,6 +40,7 @@ object Utility {
             chatCount = bookEntity.chatCount,
             pageCount = bookEntity.pageCount,
             subject = bookEntity.subject,
+            fileName = bookEntity.fileName
         )
     }
 }
