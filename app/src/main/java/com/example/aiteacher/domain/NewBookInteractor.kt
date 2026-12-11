@@ -1,6 +1,5 @@
 package com.example.aiteacher.domain
 
-import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
 import com.example.aiteacher.model.Book
@@ -16,12 +15,8 @@ class NewBookInteractor(
         return repository.readPdf(uri, context)
     }
 
-    fun savePdf(uri: Uri, context : Context, size : Long, onProgress : (Float) -> Unit){
+    fun savePdf(uri: Uri, context : Context, size : Long, onProgress : (Float) -> Unit) : String {
         return repository.savePdf(uri, context, size, onProgress)
-    }
-
-    suspend fun askLlm(userRequest : String, uri: Uri, contentResolver : ContentResolver) {
-        requestRepository.apiRequest(userRequest, uri, contentResolver)
     }
 
     suspend fun saveBook(book: Book) {

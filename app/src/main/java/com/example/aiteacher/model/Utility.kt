@@ -4,6 +4,10 @@ import android.content.ContentResolver
 import android.net.Uri
 import android.util.Base64
 import com.example.aiteacher.database.BookEntity
+import com.example.aiteacher.database.ChatEntity
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 object Utility {
     fun byteToMByte(byte : Long) : Long {
@@ -26,7 +30,8 @@ object Utility {
             paragraphCount = book.paragraphCount,
             subject = book.subject,
             chatCount = book.chatCount,
-            pageCount = book.pageCount
+            pageCount = book.pageCount,
+            fileName = book.fileName
         )
     }
 
@@ -39,6 +44,21 @@ object Utility {
             chatCount = bookEntity.chatCount,
             pageCount = bookEntity.pageCount,
             subject = bookEntity.subject,
+            fileName = bookEntity.fileName
         )
+    }
+
+    fun mapChatEntityToChat(chatEntity: ChatEntity) : Chat {
+        return Chat(
+            id = chatEntity.id,
+            bookId = chatEntity.bookId,
+            name = chatEntity.name,
+            date = chatEntity.date,
+        )
+    }
+
+    fun timeFormat(timestamp: Long): String {
+        return SimpleDateFormat("d MMM", Locale.getDefault())
+            .format(Date(timestamp))
     }
 }

@@ -24,6 +24,7 @@ class BookViewmodel(
 
     init {
         getBookById(bookId)
+        getAllChats()
     }
 
     fun getBookById(bookId : Int) {
@@ -40,6 +41,18 @@ class BookViewmodel(
                     pageCount = book.pageCount,
                     chatCount = book.chatCount
                 )
+            }
+        }
+    }
+
+    fun getAllChats() {
+        viewModelScope.launch {
+            bookInteractor.getChatsByBook(bookId).collect { chatsList ->
+                _state.update {
+                    it.copy(
+                        chats = chatsList
+                    )
+                }
             }
         }
     }
