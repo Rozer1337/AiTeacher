@@ -1,6 +1,7 @@
 package com.example.aiteacher.presentation.bookscreen
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,6 +42,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.aiteacher.R
+import com.example.aiteacher.model.Utility.timeFormat
 import com.example.aiteacher.ui.theme.literataFont
 import com.example.aiteacher.ui.theme.onsetFont
 import org.koin.compose.viewmodel.koinViewModel
@@ -47,7 +50,9 @@ import org.koin.compose.viewmodel.koinViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookScreen(
-    bookId : Int
+    bookId : Int,
+    onAddChatClick : (Int) -> Unit,
+    onChatClick : (Int, Int) -> Unit
 ) {
     val viewmodel = koinViewModel<BookViewmodel>()
     val state = viewmodel.state.collectAsState()
@@ -229,9 +234,10 @@ fun BookScreen(
                 .fillMaxWidth()
                 .height(56.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFF3544A8)),
+                .background(Color(0xFF3544A8))
+                .clickable(true, onClick = { onAddChatClick(bookId) }),
             horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_plus),
@@ -256,33 +262,16 @@ fun BookScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize()
         ) {
-            item {
+            items(
+                items = state.value.chats
+            ) {
                 ChatRow(
-                    title = "Подготовка к контрольной",
-                    subtitle = "§ 8 · План пересказа",
-                    date = "Сегодня",
+                    title = it.name,
+                    subtitle = it.name,
+                    date = timeFormat(it.date),
                     iconBackground = Color(0xFFE6E9F8),
-                    iconTint = Color(0xFF3544A8)
-                )
-            }
-
-            item {
-                ChatRow(
-                    title = "Домашка на среду",
-                    subtitle = "§ 11 · Вопросы для самопроверки",
-                    date = "Вчера",
-                    iconBackground = Color(0xFFFFF2C9),
-                    iconTint = Color(0xFF795B13)
-                )
-            }
-
-            item {
-                ChatRow(
-                    title = "Повторение главы 2",
-                    subtitle = "§ 6 · Краткое содержание",
-                    date = "12 сент.",
-                    iconBackground = Color(0xFFE2ECE6),
-                    iconTint = Color(0xFF2F5D50)
+                    iconTint = Color(0xFF3544A8),
+                    onclick = { onChatClick(it.id, bookId) }
                 )
             }
         }
@@ -296,13 +285,15 @@ private fun ChatRow(
     subtitle: String,
     date: String,
     iconBackground: Color,
-    iconTint: Color
+    iconTint: Color,
+    onclick : () -> Unit
 ) {
     Column {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 14.dp),
+                .padding(vertical = 14.dp)
+                .clickable(onClick = onclick),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -368,7 +359,7 @@ private fun ChatRow(
 @Composable
 @Preview()
 fun BookScreenPreview() {
-    BookScreen(1)
+    BookScreen(1, {}, {} as (Int, Int) -> Unit)
 }
 
 //доделать подставление полей

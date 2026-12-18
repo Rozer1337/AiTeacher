@@ -30,21 +30,21 @@ class NewBookViewmodel(val interactor: NewBookInteractor) : ViewModel() {
                         pages = state.pages
                     )
                 }
-                interactor.savePdf(uri, context, bookMetadata.value.size){ progress ->
+                val fileName = interactor.savePdf(uri, context, bookMetadata.value.size){ progress ->
                     _bookMetadata.update {
                         it.copy(
                             progress = progress
                         )
                     }
                 }
-                interactor.askLlm("Сколько страниц", uri, context.contentResolver)
                 val book = Book(
                     grade = bookMetadata.value.grade,
                     name = bookMetadata.value.name,
                     paragraphCount = 1,
                     chatCount = 0,
                     subject = bookMetadata.value.subject,
-                    pageCount = bookMetadata.value.pages
+                    pageCount = bookMetadata.value.pages,
+                    fileName = fileName
                 )
                 interactor.saveBook(book)
             }

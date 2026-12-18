@@ -36,9 +36,10 @@ class NewBookRepository(private val dao: BookDao) {
         return BookMetadata(name, size, pages)
     }
 
-    fun savePdf(uri: Uri, context : Context, size : Long, onProgress : (Float) -> Unit) {
+    fun savePdf(uri: Uri, context : Context, size : Long, onProgress : (Float) -> Unit) : String {
         val dir = File(context.filesDir, "books").apply { mkdirs() }
-        val target = File(dir, "${UUID.randomUUID()}.pdf")
+        val name = UUID.randomUUID()
+        val target = File(dir, "${name}.pdf")
         context.contentResolver.openInputStream(uri)!!.use { input ->
             target.outputStream().use { output ->
                 val buffer = ByteArray(64 * 1024)
@@ -52,6 +53,7 @@ class NewBookRepository(private val dao: BookDao) {
                 }
             }
         }
+        return name.toString()
     }
 
     suspend fun saveBook(bookEntity: BookEntity) {

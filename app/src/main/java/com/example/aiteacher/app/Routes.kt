@@ -11,3 +11,8 @@ object NewBookScreenRoute
 data class BookScreenRoute(
     val bookId : Int
 )
+@Serializable
+data class ChatScreenRoute(
+    val chatId : Int?,
+    val bookId : Int
+)

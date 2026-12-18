@@ -11,5 +11,6 @@ data class BookEntity (
     val subject : String,
     val paragraphCount : Int,
     val chatCount : Int,
-    val pageCount : Int
+    val pageCount : Int,
+    val fileName : String
 )
