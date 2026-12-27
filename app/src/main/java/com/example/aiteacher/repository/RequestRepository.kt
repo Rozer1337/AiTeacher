@@ -14,7 +14,7 @@ class RequestRepository() {
     private val client = OkHttpClient.Builder().build()
     private val apiKey = ""
 
-    suspend fun apiRequest(userRequest : String, base64 : String, chatHistory : List<MessageDto> = emptyList()) : Result<String> = runCatching {
+    suspend fun apiRequest(userRequest : String, base64 : String, chatHistory : List<MessageDto> = emptyList(), onNewText : (String) -> Unit) : Result<String> = runCatching {
             withContext(Dispatchers.IO) {
                 val model = "openai/gpt-6-luna"
                 val engine = "cloudflare-ai"
@@ -57,6 +57,7 @@ class RequestRepository() {
                     .put("model", model)
                     .put("messages", messages)
                     .put("plugins", plugins)
+                    .put("stream", true)
 
                 val request = Request.Builder()
                     .url("https://openrouter.ai/api/v1/chat/completions")
@@ -66,13 +67,31 @@ class RequestRepository() {
 
                 val response = client.newCall(request).execute()
                 if (response.code==200) {
-                    val body = response.body.string()
-                    val message = JSONObject(body)
-                        .getJSONArray("choices")
-                        .getJSONObject(0).getJSONObject("message")
-                        .getString("content")
-                    println(message.toString())
-                    message.toString()
+                    val body = response.body.source()
+                    val answer = StringBuilder()
+
+                    while (true) {
+                        val line = body.readUtf8Line() ?: break
+                        println("line: $line")
+                        if (line.startsWith("data:")) {
+                            val text = line.removePrefix("data:").trim()
+                            println("text: $text")
+                            if (text == "[DONE]") {
+                                break
+                            } else {
+                                val message = JSONObject(text)
+                                    .getJSONArray("choices")
+                                    .getJSONObject(0).getJSONObject("delta")
+                                    .getString("content")
+                                println("message: $message")
+                                if (!message.isNullOrEmpty()) {
+                                    onNewText(message)
+                                    answer.append(message)
+                                }
+                            }
+                        }
+                    }
+                    answer.toString()
                 } else {
                     println(response.code.toString())
                     error(response.code.toString())

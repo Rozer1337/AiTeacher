@@ -5,6 +5,7 @@ import android.net.Uri
 import android.util.Base64
 import com.example.aiteacher.database.BookEntity
 import com.example.aiteacher.database.ChatEntity
+import com.example.aiteacher.database.MessageEntity
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -60,5 +61,12 @@ object Utility {
     fun timeFormat(timestamp: Long): String {
         return SimpleDateFormat("d MMM", Locale.getDefault())
             .format(Date(timestamp))
+    }
+
+    fun mapMessageEntityToMessage(messageEntity: MessageEntity) : Message {
+        return Message(
+            role = messageEntity.role,
+            content = messageEntity.content
+        )
     }
 }

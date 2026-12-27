@@ -39,7 +39,7 @@ fun AppNavigation(navHostController: NavHostController) {
                 onChatClick = { chatId, bookId ->
                     navHostController.navigate(ChatScreenRoute(chatId, bookId))
                 }
-                )
+            )
         }
 
         composable<ChatScreenRoute> {
