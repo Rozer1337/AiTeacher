@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -50,6 +51,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.aiteacher.R
+import com.example.aiteacher.model.Role
 import com.example.aiteacher.ui.theme.literataFont
 import com.example.aiteacher.ui.theme.onsetFont
 import org.koin.compose.viewmodel.koinViewModel
@@ -139,66 +141,25 @@ fun ChatScreen(
                     .padding(horizontal = 24.dp),
                 contentPadding = PaddingValues(vertical = 20.dp)
             ) {
-                item {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.CenterEnd
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .clip(
-                                    RoundedCornerShape(
-                                        topStart = 20.dp,
-                                        topEnd = 20.dp,
-                                        bottomStart = 20.dp,
-                                        bottomEnd = 6.dp
-                                    )
-                                )
-                                .background(Color(0xFF3544A8))
-                                .padding(horizontal = 18.dp, vertical = 12.dp)
-                        ) {
-                            Text(
-                                text = "Кратко: § 6",
-                                fontFamily = onsetFont,
-                                fontWeight = W500,
-                                fontSize = 15.sp,
-                                color = Color.White
-                            )
-                        }
+                items(
+                    items = state.value.messages
+                ) {
+                    when(it.role) {
+                        Role.ASSISTANT -> AssistantAnswer(it.content)
+                        Role.USER -> UserMessage(it.content)
                     }
-                    Spacer(Modifier.height(18.dp))
                 }
 
-                item {
-                    ParagraphCard(
-                        title = "§ 6. Ткани растений",
-                        subtitle = "Стр. 26–29 · открыть в PDF",
-                        onClick = {}
-                    )
-                    Spacer(Modifier.height(22.dp))
-                }
+//                item {
+//                    ParagraphCard(
+//                        title = "§ 6. Ткани растений",
+//                        subtitle = "Стр. 26–29 · открыть в PDF",
+//                        onClick = {}
+//                    )
+//                    Spacer(Modifier.height(22.dp))
+//                }
 
-                item {
-                    Text(
-                        text = "Краткое содержание",
-                        fontFamily = literataFont,
-                        fontWeight = W600,
-                        fontSize = 22.sp,
-                        color = Color(0xFF171614)
-                    )
-                    Spacer(Modifier.height(12.dp))
-                }
 
-                item {
-                    Text(
-                        text = "Ткань — группа клеток, похожих по строению и выполняющих одну работу. У растений есть пять основных тканей:",
-                        fontFamily = onsetFont,
-                        fontSize = 15.sp,
-                        lineHeight = 22.sp,
-                        color = Color(0xFF171614)
-                    )
-                    Spacer(Modifier.height(16.dp))
-                }
             }
 
             ChatBottomBar(
@@ -213,6 +174,65 @@ fun ChatScreen(
                     )
                 },
                 modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+private fun AssistantAnswer(
+//    titleText : String,
+    text : String
+) {
+//    Text(
+//        //text = "Краткое содержание",
+//        text = titleText,
+//        fontFamily = literataFont,
+//        fontWeight = W600,
+//        fontSize = 22.sp,
+//        color = Color(0xFF171614)
+//    )
+//
+//    Spacer(Modifier.height(12.dp))
+
+    Text(
+        //text = "Ткань — группа клеток, похожих по строению и выполняющих одну работу. У растений есть пять основных тканей:",
+        text = text,
+        fontFamily = onsetFont,
+        fontSize = 15.sp,
+        lineHeight = 22.sp,
+        color = Color(0xFF171614)
+    )
+    Spacer(Modifier.height(16.dp))
+}
+
+@Composable
+private fun UserMessage(
+    text : String
+) {
+    Box(
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.CenterEnd
+    ) {
+        Box(
+            modifier = Modifier
+                .clip(
+                    RoundedCornerShape(
+                        topStart = 20.dp,
+                        topEnd = 20.dp,
+                        bottomStart = 20.dp,
+                        bottomEnd = 6.dp
+                    )
+                )
+                .background(Color(0xFF3544A8))
+                .padding(horizontal = 18.dp, vertical = 12.dp)
+        ) {
+            Text(
+                text = text,
+                fontFamily = onsetFont,
+                fontWeight = W500,
+                fontSize = 15.sp,
+                color = Color.White
             )
         }
     }
@@ -398,3 +418,5 @@ private fun ChatBottomBar(
 fun ChatScreenPreview() {
     ChatScreen(null, null)
 }
+
+//попытаться делать стриминг сообщений https://openrouter.ai/docs/api_reference/streaming

@@ -203,7 +203,7 @@ fun BookScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Чаты · ${state.value.chatCount}",
+                    text = "Чаты · ${state.value.chats.size}",
                     fontFamily = onsetFont,
                     fontSize = 14.sp,
                     fontWeight = W600,

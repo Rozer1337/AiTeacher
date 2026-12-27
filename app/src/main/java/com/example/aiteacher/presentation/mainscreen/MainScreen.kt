@@ -126,7 +126,7 @@ fun MainScreen(
                     span = { GridItemSpan(maxLineSpan) }
                 ) {
                     Text(
-                        text = "Все учебники · 4",
+                        text = "Все учебники · ${state.value.books.size}",
                         fontSize = 13.sp,
                         color = Color(0xFF5E5A52),
                         fontWeight = W600,
